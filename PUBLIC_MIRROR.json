@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "sourceRepository": "Printerrenta/psi-rental-service",
-  "sourceCommit": "068f750136940fac098da4a4456f506652a76713",
+  "sourceCommit": "87143f2101805a9a95ceda832e4d595ebc781070",
   "sourceBranch": "main",
   "history": "Independent public snapshots; no private Git history",
   "files": [
@@ -271,7 +271,7 @@
     },
     {
       "path": "src/main/java/lt/printerrental/rental/Printer.java",
-      "sha256": "44d1eda2337cf5a477fe1439c864197c49f0bcdc066c8b0a27ee95f391676fa0"
+      "sha256": "f48dddaca02ce649a335b5be37e171af12e9d9ad9a0fa262b14f148c10994b28"
     },
     {
       "path": "src/main/java/lt/printerrental/rental/PrinterAssignmentController.java",
@@ -283,7 +283,7 @@
     },
     {
       "path": "src/main/java/lt/printerrental/rental/PrinterController.java",
-      "sha256": "0efb8774e4df6511f11670afa578677a591f1e0508c4e33392fc95fc36309911"
+      "sha256": "31b8406d93cd06a879c77da5698950a623f608bd8686f6da0f41d0f347eb229e"
     },
     {
       "path": "src/main/java/lt/printerrental/rental/PrinterNotFoundException.java",
@@ -291,11 +291,11 @@
     },
     {
       "path": "src/main/java/lt/printerrental/rental/PrinterRepository.java",
-      "sha256": "02e3e071404bd5664f393fff9d89f9d1c1e1d705819b13ef584b538607b2ab43"
+      "sha256": "b5d2203c94629832bfad627d5f36f89fa8bd2294734c209ce83005e3bc76834c"
     },
     {
       "path": "src/main/java/lt/printerrental/rental/PrinterService.java",
-      "sha256": "577957bb958223ea656afa6b01becdd6c858b2e35dc9cda0b9af489e1042933e"
+      "sha256": "736ac08d88df06861e1c7c3763e9d88304d7278310666034165742fc18eec153"
     },
     {
       "path": "src/main/java/lt/printerrental/rental/RentalConflictException.java",
@@ -336,6 +336,10 @@
     {
       "path": "src/main/java/lt/printerrental/rental/RequestLockKey.java",
       "sha256": "eb22b0d610221b4682321e2d8564bdd56cbe19ef653279602f3d705be9eb71fe"
+    },
+    {
+      "path": "src/main/java/lt/printerrental/rental/UpdatePrinter.java",
+      "sha256": "737050a8f32f73b6b9ee99b41738a7afda716ae96df191c21d8af9b9067fccd8"
     },
     {
       "path": "src/main/java/lt/printerrental/repair/ChangeRepairStatus.java",
@@ -535,7 +539,7 @@
     },
     {
       "path": "src/test/java/lt/printerrental/rental/PrinterServiceTest.java",
-      "sha256": "8d1658376422b7903bb437fff45f6fcc674f9b48f2795e471f58ad0aa3b5172f"
+      "sha256": "01fc6bff8bf6e1654d586083cbcd2964761c69674085d327a5e4fb8fe5a780df"
     },
     {
       "path": "src/test/java/lt/printerrental/rental/RentalRequestControllerTest.java",
@@ -543,7 +547,7 @@
     },
     {
       "path": "src/test/java/lt/printerrental/rental/RentalRequestIT.java",
-      "sha256": "50c059c380bc0d5d854cf89dff2e70bf594c255bbf9b91e3eadebb6bdf166a35"
+      "sha256": "49e67d023fd0553721357490e85018832577578c6265bb8c6a944fbb5d6ef191"
     },
     {
       "path": "src/test/java/lt/printerrental/rental/RentalRequestServiceTest.java",
@@ -667,6 +671,7 @@
     "src/main/java/lt/printerrental/rental/RentalResponse.java",
     "src/main/java/lt/printerrental/rental/RentalStatus.java",
     "src/main/java/lt/printerrental/rental/RequestLockKey.java",
+    "src/main/java/lt/printerrental/rental/UpdatePrinter.java",
     "src/main/java/lt/printerrental/repair/ChangeRepairStatus.java",
     "src/main/java/lt/printerrental/repair/CreateRepairRequest.java",
     "src/main/java/lt/printerrental/repair/RepairConflictException.java",

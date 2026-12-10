@@ -24,6 +24,17 @@ public class PrinterController {
     return ResponseEntity.created(URI.create("/api/printers/" + printer.getId())).body(printer);
   }
 
+  @PatchMapping("/{id}")
+  public Printer update(@PathVariable UUID id, @Valid @RequestBody UpdatePrinter input) {
+    return service.update(id, input);
+  }
+
+  @DeleteMapping("/{id}")
+  public ResponseEntity<Void> delete(@PathVariable UUID id) {
+    service.delete(id);
+    return ResponseEntity.noContent().build();
+  }
+
   @GetMapping("/{id}")
   public Printer get(@PathVariable UUID id) {
     return service.get(id);

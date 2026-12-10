@@ -2,6 +2,7 @@ package lt.printerrental.rental;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -1170,6 +1171,58 @@ class RentalRequestIT {
     mvc.perform(get("/api/printers/" + UUID.randomUUID())).andExpect(status().isNotFound());
     mvc.perform(get("/api/printers?size=101")).andExpect(status().isBadRequest());
     mvc.perform(get("/api/printers?page=-1")).andExpect(status().isBadRequest());
+  }
+
+  @Test
+  void catalogEditsAndDeletesOnlyPrintersWithoutHistory() throws Exception {
+    var spare = printer(false);
+    var otherSerial = printers.findById(printer(true)).orElseThrow().getSerialNumber();
+    String edit =
+        """
+        {"serialNumber":" fixed-1 ","manufacturer":"Canon","model":"iR-ADV C3926","colorCapable":true}
+        """;
+    mvc.perform(patch("/api/printers/" + spare).contentType(MediaType.APPLICATION_JSON).content(edit))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.serialNumber").value("FIXED-1"))
+        .andExpect(jsonPath("$.manufacturer").value("Canon"))
+        .andExpect(jsonPath("$.colorCapable").value(true));
+    mvc.perform(
+            patch("/api/printers/" + spare)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(edit.replace(" fixed-1 ", otherSerial)))
+        .andExpect(status().isConflict());
+    mvc.perform(
+            patch("/api/printers/" + spare)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(edit.replace("Canon", " ")))
+        .andExpect(status().isBadRequest());
+    mvc.perform(
+            patch("/api/printers/" + UUID.randomUUID())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(edit.replace(" fixed-1 ", "unused-1")))
+        .andExpect(status().isNotFound());
+
+    // A spare device in a location is removed together with its location slot.
+    var location = UUID.randomUUID();
+    jdbc.update(
+        "INSERT INTO customer_locations(id,owner_subject,name,address,city) VALUES (?,?,?,?,?)",
+        location, "warehouse", "Sandelis", "Gatve 1", "Vilnius");
+    jdbc.update("INSERT INTO printer_locations(printer_id,location_id,version) VALUES (?,?,1)", spare, location);
+    mvc.perform(delete("/api/printers/" + spare)).andExpect(status().isNoContent());
+    mvc.perform(get("/api/printers/" + spare)).andExpect(status().isNotFound());
+    mvc.perform(delete("/api/printers/" + spare)).andExpect(status().isNotFound());
+    assertThat(jdbc.queryForObject("SELECT count(*) FROM printer_locations WHERE printer_id=?", Long.class, spare))
+        .isZero();
+
+    var rented = todayContract(true).getPrinterId();
+    mvc.perform(delete("/api/printers/" + rented)).andExpect(status().isConflict());
+    mvc.perform(get("/api/printers/" + rented)).andExpect(status().isOk());
+
+    var preferred = printer(true);
+    var request = create().get("id").asText();
+    change(request, "IN_REVIEW", 0, 200);
+    assign(request, preferred, 1, 200);
+    mvc.perform(delete("/api/printers/" + preferred)).andExpect(status().isConflict());
   }
 
   @Test

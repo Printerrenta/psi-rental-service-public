@@ -28,13 +28,22 @@ public class Printer {
 
   Printer(CreatePrinter input) {
     id = UUID.randomUUID();
-    serialNumber = input.serialNumber().strip().toUpperCase(Locale.ROOT);
-    if (serialNumber.length() > 100) {
+    describe(input.serialNumber(), input.manufacturer(), input.model(), input.colorCapable());
+  }
+
+  void update(UpdatePrinter input) {
+    describe(input.serialNumber(), input.manufacturer(), input.model(), input.colorCapable());
+  }
+
+  private void describe(String serial, String maker, String name, boolean color) {
+    var normalized = serial.strip().toUpperCase(Locale.ROOT);
+    if (normalized.length() > 100) {
       throw new IllegalArgumentException("Normalized serialNumber must not exceed 100 characters");
     }
-    manufacturer = input.manufacturer().strip();
-    model = input.model().strip();
-    colorCapable = input.colorCapable();
+    serialNumber = normalized;
+    manufacturer = maker.strip();
+    model = name.strip();
+    colorCapable = color;
   }
 
   public UUID getId() {
