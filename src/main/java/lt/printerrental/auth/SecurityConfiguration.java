@@ -59,7 +59,9 @@ public class SecurityConfiguration {
               a.requestMatchers("/hello", "/health").permitAll();
               a.requestMatchers("/api/rental-requests/locations", "/api/rental-requests/locations/**")
                   .authenticated();
-              a.requestMatchers("/api/repair-requests", "/api/repair-requests/**")
+              a.requestMatchers("/api/maintenance", "/api/maintenance/**").hasAnyRole("ADMIN","EMPLOYEE");
+              a.requestMatchers("/api/supplies", "/api/supplies/**",
+                  "/api/repair-requests", "/api/repair-requests/**")
                   .authenticated()
                   .requestMatchers(HttpMethod.POST, "/api/rental-requests")
                   .authenticated()

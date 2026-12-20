@@ -13,6 +13,11 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
+  @ExceptionHandler(lt.printerrental.care.CareNotFound.class)
+  ProblemDetail careMissing(lt.printerrental.care.CareNotFound error) {
+    return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, error.getMessage());
+  }
+
   @ExceptionHandler(ContractNotFoundException.class)
   ProblemDetail contractNotFound(ContractNotFoundException error) {
     return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, error.getMessage());

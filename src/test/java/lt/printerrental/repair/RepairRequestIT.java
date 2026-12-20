@@ -65,7 +65,7 @@ class RepairRequestIT {
   @BeforeEach
   void clean() {
     db.execute(
-        "TRUNCATE contract_terms, contract_accounting, repair_requests, rental_contracts,"
+        "TRUNCATE supply_orders, maintenance_tasks, maintenance_plans, contract_terms, contract_accounting, repair_requests, rental_contracts,"
             + " rental_requests, printers, outbox_events, rental_request_locations, printer_locations, customer_locations");
   }
 

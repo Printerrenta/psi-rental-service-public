@@ -61,11 +61,11 @@ public final class TestPostgresContainer extends PostgreSQLContainer<TestPostgre
 
   @Override
   public String getPassword() {
-    return local == null ? super.getPassword() : "";
+    return local == null ? super.getPassword() : System.getenv().getOrDefault("SERVICE_TEST_DB_PASSWORD","");
   }
 
   private void execute(String sql) {
-    try (var connection = DriverManager.getConnection(local, "postgres", "");
+    try (var connection = DriverManager.getConnection(local, "postgres", getPassword());
         var statement = connection.createStatement()) {
       statement.execute(sql);
     } catch (SQLException error) {

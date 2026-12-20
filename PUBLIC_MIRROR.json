@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "sourceRepository": "Printerrenta/psi-rental-service",
-  "sourceCommit": "08cacd3c3692b7ab2eeda3e0e380b17595c812af",
+  "sourceCommit": "4d5ed8948b5eabda21d6f9bc0e420bc43638c1c8",
   "sourceBranch": "main",
   "history": "Independent public snapshots; no private Git history",
   "files": [
@@ -119,7 +119,7 @@
     },
     {
       "path": "src/main/java/lt/printerrental/auth/SecurityConfiguration.java",
-      "sha256": "bf221e860d937aae2ffcd0d630590b8237e620570671bf032a0853f0dac4fc99"
+      "sha256": "0584d0e608bb1a24ef2402aac45652920a68f3b7373f7e5d2003ed31ff58fcd9"
     },
     {
       "path": "src/main/java/lt/printerrental/auth/SigningKeyProvider.java",
@@ -140,6 +140,30 @@
     {
       "path": "src/main/java/lt/printerrental/auth/UserRole.java",
       "sha256": "4585c570da0fecfd6ba62aea85d6c5884f0bfc0879a6a43eebf41ff0be36c80a"
+    },
+    {
+      "path": "src/main/java/lt/printerrental/care/Care.java",
+      "sha256": "983f37e53abfc2661ee5e9d886ce310699abc46b7379de5de75d4fe410ad6446"
+    },
+    {
+      "path": "src/main/java/lt/printerrental/care/CareController.java",
+      "sha256": "70caa589d46728485ac755739cfc1042d656f982c4982e3fa8a87844b1e69850"
+    },
+    {
+      "path": "src/main/java/lt/printerrental/care/CareNotFound.java",
+      "sha256": "bee9544aaa0723eb67bec2e6913b26fba16db653a8134ea5d21dcaef46481314"
+    },
+    {
+      "path": "src/main/java/lt/printerrental/care/CareRepository.java",
+      "sha256": "59534857e289caa059780a3840fefe22913d83ea322a4634199da06510d2b7ef"
+    },
+    {
+      "path": "src/main/java/lt/printerrental/care/CareService.java",
+      "sha256": "d170f1cb1c68cebc657e342422c7be5b143b0f66143401ab3b0fa8007daf7c9b"
+    },
+    {
+      "path": "src/main/java/lt/printerrental/care/MaintenanceScheduler.java",
+      "sha256": "7930b93f5169e791727f4cdca5f924a5f11c425b0e74d3c1a0bdd842a3542fa1"
     },
     {
       "path": "src/main/java/lt/printerrental/configuration/RuntimeConfiguration.java",
@@ -199,7 +223,7 @@
     },
     {
       "path": "src/main/java/lt/printerrental/rental/ApiExceptionHandler.java",
-      "sha256": "d1a532c49eace0e3d45795f8a252a0119622db7493c41be5dfc043053e7737b7"
+      "sha256": "b3c57e0086dafc06924588b949f8d7d16470eaaa055e8413011931b6bfb0d66c"
     },
     {
       "path": "src/main/java/lt/printerrental/rental/AssignPrinter.java",
@@ -438,6 +462,10 @@
       "sha256": "3e305a3d6a6a357ba48d291a44dc86c4b28baf6c3c6fa0c19ca509621ae94670"
     },
     {
+      "path": "src/main/resources/db/migration/V15__supplies_and_maintenance.sql",
+      "sha256": "aad58dda149b908981f5ef76eeea2094bb75133f0cf6d203bbd962d796897818"
+    },
+    {
       "path": "src/main/resources/db/migration/V1__create_rental_requests.sql",
       "sha256": "5869e17d18d6cd822c585e411d7525bed6409c5d648ffbd404c87ec44c699b2f"
     },
@@ -506,6 +534,14 @@
       "sha256": "55ef3a03d014df1e7e9d124f57c7e8881634d4bf1c0dc7f088d5e2c83d70c8e3"
     },
     {
+      "path": "src/test/java/lt/printerrental/care/CareIT.java",
+      "sha256": "d0003074e0563674fbf450e03b64b2c124fad96c0610a21d422e588f36d1f76f"
+    },
+    {
+      "path": "src/test/java/lt/printerrental/care/CareTest.java",
+      "sha256": "b38c10c074c0d6fe514ad7a72911a34dd487d21ff7288879df5d5eefe0b84921"
+    },
+    {
       "path": "src/test/java/lt/printerrental/events/EventWireContractTest.java",
       "sha256": "422e9ca17148eb64f056fb7b38cc6d41419f99cae9c895e38e2513fd06448ea9"
     },
@@ -567,7 +603,7 @@
     },
     {
       "path": "src/test/java/lt/printerrental/repair/RepairRequestIT.java",
-      "sha256": "aa2e68423c913ae03f66557a5f46c70c29102914387c4456708fddca788e0d9a"
+      "sha256": "25ccefcf2fdbbb46fbe375ce322aca8806a4bc645f26de203158bfda079f3e55"
     },
     {
       "path": "src/test/java/lt/printerrental/repair/RepairRequestServiceTest.java",
@@ -579,7 +615,7 @@
     },
     {
       "path": "src/test/java/lt/printerrental/testing/TestPostgresContainer.java",
-      "sha256": "2eb1704e9b41c34f558128634bd33beb9164330ea6e763fbaccb8c25c790a0a3"
+      "sha256": "8ac709c60c046c0b47d0ee231b685ecca6d0ad631b35c921dcc9d8f90690a4c5"
     },
     {
       "path": "src/test/java/lt/printerrental/transport/ServiceHttpClientTest.java",
@@ -622,6 +658,12 @@
     "src/main/java/lt/printerrental/auth/UserIdentityResolver.java",
     "src/main/java/lt/printerrental/auth/UserJwtAuthenticationConverter.java",
     "src/main/java/lt/printerrental/auth/UserRole.java",
+    "src/main/java/lt/printerrental/care/Care.java",
+    "src/main/java/lt/printerrental/care/CareController.java",
+    "src/main/java/lt/printerrental/care/CareNotFound.java",
+    "src/main/java/lt/printerrental/care/CareRepository.java",
+    "src/main/java/lt/printerrental/care/CareService.java",
+    "src/main/java/lt/printerrental/care/MaintenanceScheduler.java",
     "src/main/java/lt/printerrental/configuration/RuntimeConfiguration.java",
     "src/main/java/lt/printerrental/events/DomainEvent.java",
     "src/main/java/lt/printerrental/events/EventPublisher.java",
@@ -696,6 +738,7 @@
     "src/main/resources/db/migration/V12__completion_counters.sql",
     "src/main/resources/db/migration/V13__contract_printer_index.sql",
     "src/main/resources/db/migration/V14__customer_location_positions.sql",
+    "src/main/resources/db/migration/V15__supplies_and_maintenance.sql",
     "src/main/resources/db/migration/V1__create_rental_requests.sql",
     "src/main/resources/db/migration/V2__printer_rental_requirements.sql",
     "src/main/resources/db/migration/V3__printer_catalog.sql",
@@ -713,6 +756,8 @@
     "src/test/java/lt/printerrental/auth/RentalAccessPolicyTest.java",
     "src/test/java/lt/printerrental/auth/ServiceSecurityTest.java",
     "src/test/java/lt/printerrental/auth/UserJwtAuthenticationConverterTest.java",
+    "src/test/java/lt/printerrental/care/CareIT.java",
+    "src/test/java/lt/printerrental/care/CareTest.java",
     "src/test/java/lt/printerrental/events/EventWireContractTest.java",
     "src/test/java/lt/printerrental/messaging/OutboxDeliveryIT.java",
     "src/test/java/lt/printerrental/neon/NeonEnvironmentPostProcessorTest.java",
