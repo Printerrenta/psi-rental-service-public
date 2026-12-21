@@ -215,6 +215,33 @@ class RentalRequestIT {
         .andExpect(status().isOk());
   }
 
+  /** NFR-01 (contract part): each customer is refused the other's contract without leaking its data. */
+  @Test
+  void nfr01CustomersCannotOpenEachOthersContractsAndNoDataLeaks() throws Exception {
+    var aliceContract = todayContract(false);
+    jdbc.update("UPDATE rental_requests SET owner_subject='alice', customer_email='alice-private@example.com' WHERE id=?",
+        aliceContract.getRentalRequestId());
+    var bobRequest = approvedRequest(true, LocalDate.now(java.time.ZoneOffset.UTC).plusDays(10));
+    var bobContract = adminContracts().create(contractInput(bobRequest));
+    jdbc.update("UPDATE rental_requests SET owner_subject='bob', customer_email='bob-private@example.com' WHERE id=?",
+        bobContract.getRentalRequestId());
+    var alice = org.springframework.security.test.web.servlet.request
+        .SecurityMockMvcRequestPostProcessors.user("alice").roles("CUSTOMER");
+    var bob = org.springframework.security.test.web.servlet.request
+        .SecurityMockMvcRequestPostProcessors.user("bob").roles("CUSTOMER");
+    record Attempt(org.springframework.test.web.servlet.request.RequestPostProcessor who, RentalContract target) {}
+    for (var a : java.util.List.of(new Attempt(alice, bobContract), new Attempt(bob, aliceContract))) {
+      var body = mvc.perform(get("/api/contracts/" + a.target().getId()).with(a.who()))
+          .andExpect(status().isForbidden()).andReturn().getResponse().getContentAsString();
+      assertThat(body).doesNotContain(a.target().getPrinterId().toString(), "private@example.com",
+          a.target().getRentalRequestId().toString());
+    }
+    mvc.perform(get("/api/contracts").with(alice)).andExpect(jsonPath("$.totalElements").value(1))
+        .andExpect(jsonPath("$.content[0].id").value(aliceContract.getId().toString()));
+    mvc.perform(get("/api/contracts").with(bob)).andExpect(jsonPath("$.totalElements").value(1))
+        .andExpect(jsonPath("$.content[0].id").value(bobContract.getId().toString()));
+  }
+
   private void adminContext() {
     org.springframework.security.core.context.SecurityContextHolder.getContext()
         .setAuthentication(

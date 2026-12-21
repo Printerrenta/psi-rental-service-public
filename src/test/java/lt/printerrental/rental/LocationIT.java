@@ -135,6 +135,103 @@ class LocationIT {
     new org.springframework.transaction.support.TransactionTemplate(transactions).executeWithoutResult(s -> printers.clearOtherCustomerLocation(p.getId(),"bob"));
     assertThat(jdbc.queryForObject("SELECT count(*) FROM printer_locations",Long.class)).isZero();
   }
+  /** FR-03a: name, address and city are saved and the changed values are shown together. */
+  @Test void fr03aLocationNameAddressAndCityAreSavedAndShownAfterChange() throws Exception {
+    var l=location("alice"); String id=l.get("id").asText();
+    assertThat(l.get("name").asText()).isEqualTo("Biuras");
+    assertThat(l.get("address").asText()).isEqualTo("Test gatvė 1");
+    assertThat(l.get("city").asText()).isEqualTo("Vilnius");
+    mvc.perform(patch(PATH+"/"+id).with(user("alice").roles("CUSTOMER")).contentType(MediaType.APPLICATION_JSON)
+        .content("{\"name\":\"Sandėlis\",\"address\":\"Savanorių pr. 5\",\"city\":\"Kaunas\",\"version\":0}"))
+        .andExpect(status().isOk());
+    for (var who : List.of(user("alice").roles("CUSTOMER"), user("staff").roles("EMPLOYEE")))
+      mvc.perform(get(PATH).with(who)).andExpect(status().isOk())
+          .andExpect(jsonPath("$.content[0].id").value(id))
+          .andExpect(jsonPath("$.content[0].name").value("Sandėlis"))
+          .andExpect(jsonPath("$.content[0].address").value("Savanorių pr. 5"))
+          .andExpect(jsonPath("$.content[0].city").value("Kaunas"))
+          .andExpect(jsonPath("$.content[0].version").value(1));
+  }
+
+  /** FR-03b: a device reserved by one customer's contract cannot be placed at another customer's location. */
+  @Test void fr03bReservedPrinterCannotBeMovedToAnotherCustomersLocation() throws Exception {
+    var alice=location("alice"); var bob=location("bob");
+    var p=printers.saveAndFlush(new Printer(new CreatePrinter("RES-TEST","Brother","Test",false)));
+    var request=UUID.randomUUID(); var contract=UUID.randomUUID();
+    jdbc.update("""
+        INSERT INTO rental_requests(id,customer_name,customer_email,start_date,end_date,status,created_at,updated_at,
+         owner_subject,estimated_monthly_pages,color_printing_required)
+        VALUES (?,'Alice','alice@example.com',CURRENT_DATE,CURRENT_DATE+30,'APPROVED',now(),now(),'alice',100,false)""",request);
+    jdbc.update("""
+        INSERT INTO rental_contracts(id,rental_request_id,printer_id,customer_name,customer_email,start_date,end_date,
+         monthly_fee,included_mono_pages,included_color_pages,mono_page_price,color_page_price,currency,status,created_at)
+        VALUES (?,?,?,'Alice','alice@example.com',CURRENT_DATE,CURRENT_DATE+30,10,100,0,0.01,0,'EUR','DRAFT',now())""",contract,request,p.getId());
+    String toBob=json.writeValueAsString(Map.of("locationId",bob.get("id").asText(),"version",0));
+    mvc.perform(patch(PATH+"/printers/"+p.getId()).with(user("staff").roles("EMPLOYEE")).contentType(MediaType.APPLICATION_JSON).content(toBob))
+        .andExpect(status().isConflict());
+    assertThat(jdbc.queryForObject("SELECT count(*) FROM printer_locations",Long.class)).isZero();
+    String toAlice=json.writeValueAsString(Map.of("locationId",alice.get("id").asText(),"version",0));
+    mvc.perform(patch(PATH+"/printers/"+p.getId()).with(user("staff").roles("EMPLOYEE")).contentType(MediaType.APPLICATION_JSON).content(toAlice))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.printers.length()").value(1)).andExpect(jsonPath("$.printers[0].version").value(1));
+    // FR-06d: after the linked request is cancelled the reservation no longer blocks the device
+    jdbc.update("UPDATE rental_requests SET status='CANCELLED' WHERE id=?",request);
+    String moveToBob=json.writeValueAsString(Map.of("locationId",bob.get("id").asText(),"version",1));
+    mvc.perform(patch(PATH+"/printers/"+p.getId()).with(user("staff").roles("EMPLOYEE")).contentType(MediaType.APPLICATION_JSON).content(moveToBob))
+        .andExpect(status().isOk());
+    assertThat(jdbc.queryForObject("SELECT location_id FROM printer_locations WHERE printer_id=?",UUID.class,p.getId()))
+        .isEqualTo(UUID.fromString(bob.get("id").asText()));
+  }
+
+  /** NFR-10: after an employee is demoted to customer the very next request with the same session is refused. */
+  @Test void nfr10DemotedEmployeeLosesAccessOnNextRequestWithSameSession() throws Exception {
+    var p=printers.saveAndFlush(new Printer(new CreatePrinter("NFR10-TEST","Brother","Test",false)));
+    var request=UUID.randomUUID(); var contract=UUID.randomUUID();
+    jdbc.update("""
+        INSERT INTO rental_requests(id,customer_name,customer_email,start_date,end_date,status,created_at,updated_at,
+         owner_subject,estimated_monthly_pages,color_printing_required)
+        VALUES (?,'Alice','alice@example.com',CURRENT_DATE,CURRENT_DATE+30,'APPROVED',now(),now(),'alice',100,false)""",request);
+    jdbc.update("""
+        INSERT INTO rental_contracts(id,rental_request_id,printer_id,customer_name,customer_email,start_date,end_date,
+         monthly_fee,included_mono_pages,included_color_pages,mono_page_price,color_page_price,currency,status,created_at)
+        VALUES (?,?,?,'Alice','alice@example.com',CURRENT_DATE,CURRENT_DATE+30,10,100,0,0.01,0,'EUR','DRAFT',now())""",contract,request,p.getId());
+    var jwt=org.springframework.security.oauth2.jwt.Jwt.withTokenValue("same-session").header("alg","none")
+        .subject("carol").issuedAt(java.time.Instant.now()).expiresAt(java.time.Instant.now().plusSeconds(600)).build();
+    org.mockito.Mockito.when(decoder.decode("same-session")).thenReturn(jwt);
+    org.mockito.Mockito.when(identities.resolve(jwt))
+        .thenReturn(new lt.printerrental.auth.AppUser("carol","carol@example.com","Carol",lt.printerrental.auth.UserRole.EMPLOYEE))
+        .thenReturn(new lt.printerrental.auth.AppUser("carol","carol@example.com","Carol",lt.printerrental.auth.UserRole.CUSTOMER));
+    mvc.perform(get("/api/contracts/"+contract).header("Authorization","Bearer same-session"))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.id").value(contract.toString()));
+    var denied=mvc.perform(get("/api/contracts/"+contract).header("Authorization","Bearer same-session"))
+        .andExpect(status().isForbidden()).andReturn().getResponse().getContentAsString();
+    assertThat(denied).doesNotContain("alice@example.com",p.getId().toString());
+    mvc.perform(get("/api/contracts").header("Authorization","Bearer same-session"))
+        .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(0));
+  }
+
+  /** NFR-12 (contract part): contract list responses must not be cached. */
+  @Test void nfr12ContractListIsNoStore() throws Exception {
+    var response=mvc.perform(get("/api/contracts").with(user("alice").roles("CUSTOMER"))).andExpect(status().isOk()).andReturn().getResponse();
+    assertThat(response.getHeader("Cache-Control")).contains("no-store");
+  }
+
+  /** FR-04a: location, period, monthly volume, colour need and notes are stored and returned. */
+  @Test void fr04aRequestStoresEveryFieldItWasSubmittedWith() throws Exception {
+    var l=location("alice"); var start=LocalDate.now(java.time.ZoneOffset.UTC).plusDays(3); var end=start.plusMonths(6);
+    String body=json.writeValueAsString(Map.of("locationId",l.get("id").asText(),"request",Map.of("customerName","Alice","customerEmail","alice@example.com",
+        "estimatedMonthlyPages",3500,"colorPrintingRequired",true,"startDate",start.toString(),"endDate",end.toString(),"notes","Antras aukštas, A3 reikalingas")));
+    mvc.perform(post(PATH+"/requests").with(user("alice").roles("CUSTOMER")).contentType(MediaType.APPLICATION_JSON).content(body))
+        .andExpect(status().isCreated());
+    mvc.perform(get(PATH+"/requests").with(user("staff").roles("EMPLOYEE")))
+        .andExpect(jsonPath("$.content[0].locationId").value(l.get("id").asText()))
+        .andExpect(jsonPath("$.content[0].request.startDate").value(start.toString()))
+        .andExpect(jsonPath("$.content[0].request.endDate").value(end.toString()))
+        .andExpect(jsonPath("$.content[0].request.estimatedMonthlyPages").value(3500))
+        .andExpect(jsonPath("$.content[0].request.colorPrintingRequired").value(true))
+        .andExpect(jsonPath("$.content[0].request.notes").value("Antras aukštas, A3 reikalingas"))
+        .andExpect(jsonPath("$.content[0].request.status").value("PENDING"));
+  }
+
   @Test void customerCanEditOnlyOwnedPendingRequestWithCurrentVersion() throws Exception {
     var l=location("alice");
     var created=mvc.perform(post(PATH+"/requests").with(user("alice").roles("CUSTOMER")).contentType(MediaType.APPLICATION_JSON).content(request(l.get("id").asText())))

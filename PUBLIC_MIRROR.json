@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "sourceRepository": "Printerrenta/psi-rental-service",
-  "sourceCommit": "4d5ed8948b5eabda21d6f9bc0e420bc43638c1c8",
+  "sourceCommit": "468853910e65cfb0cf884a6d078d88301e550937",
   "sourceBranch": "main",
   "history": "Independent public snapshots; no private Git history",
   "files": [
@@ -567,7 +567,7 @@
     },
     {
       "path": "src/test/java/lt/printerrental/rental/LocationIT.java",
-      "sha256": "965a3404adf3d5b2a4148561e0dfe28721efdafa17f45e69ce9bea138ce3d3a6"
+      "sha256": "6c701594b0a809c03c82d7c2752d709e6b3b638c212427afe703b43489f54cb8"
     },
     {
       "path": "src/test/java/lt/printerrental/rental/LocationPerformanceIT.java",
@@ -583,7 +583,7 @@
     },
     {
       "path": "src/test/java/lt/printerrental/rental/RentalRequestIT.java",
-      "sha256": "49e67d023fd0553721357490e85018832577578c6265bb8c6a944fbb5d6ef191"
+      "sha256": "2232dbc97d3cde526e43a7a6eb0ea88225a23312b7a22548ac1f7d22ccadad93"
     },
     {
       "path": "src/test/java/lt/printerrental/rental/RentalRequestServiceTest.java",
@@ -603,7 +603,7 @@
     },
     {
       "path": "src/test/java/lt/printerrental/repair/RepairRequestIT.java",
-      "sha256": "25ccefcf2fdbbb46fbe375ce322aca8806a4bc645f26de203158bfda079f3e55"
+      "sha256": "d34a18a8ab5cf0700b8f97fbf85699b04b55f34e37d5f2f7f40331830281bf99"
     },
     {
       "path": "src/test/java/lt/printerrental/repair/RepairRequestServiceTest.java",

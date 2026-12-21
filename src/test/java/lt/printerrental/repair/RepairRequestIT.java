@@ -188,6 +188,23 @@ class RepairRequestIT {
             });
   }
 
+  /** NFR-11: two employees open version 0; the second stale change is rejected and the first survives. */
+  @Test
+  void nfr11SecondEmployeeWithStaleVersionCannotOverwriteFirstChange() throws Exception {
+    var contract = activeContract("alice");
+    var id = create(contract, "alice").get("id").asText();
+    for (var employee : List.of("employee-a", "employee-b"))
+      mvc.perform(get(BASE + "/" + id).with(user(employee).roles("EMPLOYEE")))
+          .andExpect(jsonPath("$.version").value(0));
+    change(id, "employee-a", "EMPLOYEE", "IN_PROGRESS", 0, null, 200);
+    change(id, "employee-b", "EMPLOYEE", "CANCELLED", 0, null, 409);
+    change(id, "employee-b", "EMPLOYEE", "IN_PROGRESS", 0, null, 409);
+    mvc.perform(get(BASE + "/" + id).with(user("alice").roles("CUSTOMER")))
+        .andExpect(jsonPath("$.status").value("IN_PROGRESS"))
+        .andExpect(jsonPath("$.version").value(1));
+    assertThat(count("outbox_events")).isEqualTo(2);
+  }
+
   @Test
   void inactiveAndUnownedContractsAreRejectedWithoutWrites() throws Exception {
     var id = activeContract("alice");
