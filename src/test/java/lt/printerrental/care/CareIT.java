@@ -185,15 +185,32 @@ class CareIT {
     var late=plan(-4,true);
     plan(1,true);
     plan(-1,false);
-    assertThat(service.generateDue()).isEqualTo(2);
+    mvc.perform(get("/api/maintenance").with(user("staff").roles("EMPLOYEE")))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.tasks.length()").value(2));
     assertThat(service.generateDue()).isZero();
     assertThat(db.queryForList("SELECT printer_id FROM maintenance_tasks",UUID.class))
         .containsExactlyInAnyOrder(due,late);
     assertThat(db.queryForObject("SELECT count(*) FROM outbox_events WHERE event_type='MaintenanceDue' AND payload->>'ownerSubject' IS NULL",Integer.class)).isEqualTo(2);
   }
 
+  @Test void existingDuePlanCanBeRecoveredWithoutDuplicatingEvents() throws Exception {
+    var printer=plan(1,true);
+    db.update("UPDATE maintenance_plans SET next_due=? WHERE printer_id=?",today,printer);
+    for (int i=0;i<2;i++) {
+      var version=db.queryForObject("SELECT version FROM maintenance_plans WHERE printer_id=?", Long.class,printer);
+      mvc.perform(post("/api/maintenance/plans").with(user("staff").roles("EMPLOYEE"))
+          .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsBytes(Map.of("printerId",printer,
+              "intervalDays",30,"enabled",true,"nextDue",today,"version",version))))
+          .andExpect(status().isOk());
+    }
+    assertThat(db.queryForObject("SELECT count(*) FROM maintenance_tasks",Integer.class)).isOne();
+    assertThat(db.queryForObject("SELECT count(*) FROM outbox_events WHERE event_type='MaintenanceDue'",Integer.class)).isOne();
+  }
+
   @Test void simultaneousChecksAndUniqueConstraint() throws Exception {
-    var printer=plan(0,true);
+    var printer=plan(1,true);
+    db.update("UPDATE maintenance_plans SET next_due=? WHERE printer_id=?",today,printer);
     var barrier=new CyclicBarrier(2);
     try(var pool=Executors.newFixedThreadPool(2)) {
       Callable<Integer> check=() -> { barrier.await(10,TimeUnit.SECONDS); return service.generateDue(); };

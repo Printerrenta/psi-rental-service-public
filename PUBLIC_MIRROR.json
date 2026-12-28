@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "sourceRepository": "Printerrenta/psi-rental-service",
-  "sourceCommit": "f1515a35d2fbfac0e263a9335542d932c2320872",
+  "sourceCommit": "ad77a388257ea5350fee9cfc2f4e8632ce83f752",
   "sourceBranch": "main",
   "history": "Independent public snapshots; no private Git history",
   "files": [
@@ -159,7 +159,7 @@
     },
     {
       "path": "src/main/java/lt/printerrental/care/CareService.java",
-      "sha256": "d170f1cb1c68cebc657e342422c7be5b143b0f66143401ab3b0fa8007daf7c9b"
+      "sha256": "614270e212cb8e2c1d735e7f8ee448709c5f99c4c8b46561cf0e855e577ebb87"
     },
     {
       "path": "src/main/java/lt/printerrental/care/MaintenanceScheduler.java",
@@ -535,7 +535,7 @@
     },
     {
       "path": "src/test/java/lt/printerrental/care/CareIT.java",
-      "sha256": "d0003074e0563674fbf450e03b64b2c124fad96c0610a21d422e588f36d1f76f"
+      "sha256": "72fe8b7ada694a2e7ed350a10b19500848fc38d6b358661bd4a78ecd220c04d6"
     },
     {
       "path": "src/test/java/lt/printerrental/care/CareTest.java",

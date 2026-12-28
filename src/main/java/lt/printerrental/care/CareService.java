@@ -114,7 +114,13 @@ public class CareService {
         && db.cancelled(printer,input.nextDue()))
       throw new RentalConflictException("Po atšaukimo pasirinkite naują datą.");
     db.savePlan(printer,input.intervalDays(),input.nextDue(),input.enabled());
-    return db.lockPlan(printer).orElseThrow();
+    var saved = db.lockPlan(printer).orElseThrow();
+    // The daily scan may already have run. Only schedule this locked plan.
+    if (saved.enabled() && !saved.nextDue().isAfter(LocalDate.now(clock))
+        && !db.unavailable(printer,saved.nextDue())) {
+      createTask(saved);
+    }
+    return saved;
   }
 
   @Transactional
@@ -128,14 +134,17 @@ public class CareService {
   public int generateDue() {
     int created = 0;
     for (var plan : db.due(LocalDate.now(clock))) {
-      var id = UUID.randomUUID();
-      if (db.schedule(id,plan)) {
-        events.record("MaintenanceDue",id,null,Map.of(
-            "printerId",plan.printerId(),"dueDate",plan.nextDue().toString()));
-        created++;
-      }
+      if (createTask(plan)) created++;
     }
     return created;
+  }
+
+  private boolean createTask(Plan plan) {
+    var id = UUID.randomUUID();
+    if (!db.schedule(id,plan)) return false;
+    events.record("MaintenanceDue",id,null,Map.of(
+        "printerId",plan.printerId(),"dueDate",plan.nextDue().toString()));
+    return true;
   }
 
   @Transactional
